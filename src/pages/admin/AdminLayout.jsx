@@ -7,6 +7,7 @@ import { useState } from "react";
 const ITEMS = [
   { id: "", label: "نظرة عامة", icon: "▦" },
   { id: "jobs", label: "الوظائف", icon: "▤" },
+  { id: "applications", label: "طلبات التوظيف", icon: "✉" },
   { id: "scholarships", label: "المنح الدراسية", icon: "🎓" },
   { id: "organizations", label: "الجهات والشركات", icon: "⌂" },
   { id: "categories", label: "التصنيفات", icon: "◇" },
