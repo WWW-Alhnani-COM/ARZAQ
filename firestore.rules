@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isMainAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'main';
+    }
+
+    match /job_applications/{applicationId} {
+      // Public applicants can submit a new, strictly validated application only.
+      allow create: if request.resource.data.keys().hasAll([
+          'jobId', 'jobTitle', 'organizationName', 'fullName',
+          'email', 'phone', 'message', 'status', 'submittedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'jobId', 'jobTitle', 'organizationName', 'fullName',
+          'email', 'phone', 'message', 'status', 'submittedAt'
+        ])
+        && request.resource.data.jobId is string
+        && request.resource.data.jobId.size() > 0
+        && request.resource.data.jobId.size() <= 128
+        && request.resource.data.jobTitle is string
+        && request.resource.data.jobTitle.size() <= 160
+        && request.resource.data.organizationName is string
+        && request.resource.data.organizationName.size() <= 160
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 3
+        && request.resource.data.fullName.size() <= 120
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 7
+        && request.resource.data.phone.size() <= 20
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.status == 'new'
+        && request.resource.data.submittedAt == request.time;
+      allow read, update, delete: if isMainAdmin();
+    }
+
+    // Keep existing collection permissions aligned with the admin profile model.
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
