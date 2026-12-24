@@ -5,33 +5,13 @@ import Logo from "../../components/layout/Logo";
 import { useState } from "react";
 
 const ITEMS = [
-  {
-    "id": "",
-    "label": "نظرة عامة",
-    "icon": "▦"
-  },
-  {
-    "id": "jobs",
-    "label": "الوظائف",
-    "icon": "▤"
-  },
-  {
-    "id": "organizations",
-    "label": "الجهات والشركات",
-    "icon": "⌂"
-  },
-  {
-    "id": "categories",
-    "label": "التصنيفات",
-    "icon": "◇"
-  },
-  {
-    "id": "cities",
-    "label": "المدن",
-    "icon": "⌖"
-  }
+  { id: "", label: "نظرة عامة", icon: "▦" },
+  { id: "jobs", label: "الوظائف", icon: "▤" },
+  { id: "scholarships", label: "المنح الدراسية", icon: "🎓" },
+  { id: "organizations", label: "الجهات والشركات", icon: "⌂" },
+  { id: "categories", label: "التصنيفات", icon: "◇" },
+  { id: "cities", label: "المدن", icon: "⌖" },
 ];
-
 export default function AdminLayout() {
   const { logout } = useAdminAuth();
   const navigate = useNavigate();
@@ -39,20 +19,9 @@ export default function AdminLayout() {
   const active = location.pathname.slice("/admin".length).replace(/^\/?/, "");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("admin-dark"));
-
-  function handleLogout() {
-    logout();
-    navigate("/admin/login");
-  }
-  function toggleTheme() {
-    setDark((value) => {
-      const next = !value;
-      document.documentElement.classList.toggle("admin-dark", next);
-      return next;
-    });
-  }
+  function handleLogout() { logout(); navigate("/admin/login"); }
+  function toggleTheme() { setDark((value) => { const next = !value; document.documentElement.classList.toggle("admin-dark", next); return next; }); }
   const pageLabel = location.pathname === "/admin" ? "نظرة عامة" : ITEMS.find((item) => item.id && location.pathname.startsWith("/admin/" + item.id))?.label || "إدارة المنصة";
-
   return <div className="admin-shell flex min-h-screen" dir="rtl">
     <AdminSidebar items={ITEMS} active={active} setActive={(id) => navigate(id ? `/admin/${id}` : "/admin")} title="لوحة تحكم المشرف" onLogout={handleLogout} Logo={Logo} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
     <main className="admin-main min-w-0 flex-1">
