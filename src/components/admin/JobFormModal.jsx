@@ -30,10 +30,13 @@ export default function JobFormModal({ initial, onClose, onSave }) {
     category: categories[0]?.name || "", city: cities[0]?.name || "",
     workMode: WORK_MODES[0], jobType: JOB_TYPES[0], experienceLevel: EXP_LEVELS[0],
     salary: "", description: "", responsibilities: "", requirements: "", skills: "",
-    languages: "", benefits: "", publishDate: todayISO(), expiryDate: "", featured: false, status: "published",
+    languages: "", benefits: "", applicationMethods: ["whatsapp"], applicationUrl: "", whatsappNumber: "", publishDate: todayISO(), expiryDate: "", featured: false, status: "published",
   };
   const toForm = (j) => j ? {
     ...j,
+    applicationMethods: Array.isArray(j.applicationMethods) ? j.applicationMethods : ["whatsapp"],
+    applicationUrl: j.applicationUrl || "",
+    whatsappNumber: j.whatsappNumber || "",
     responsibilities: (j.responsibilities || []).join("\n"),
     requirements: (j.requirements || []).join("\n"),
     skills: (j.skills || []).join(", "),
@@ -127,6 +130,19 @@ export default function JobFormModal({ initial, onClose, onSave }) {
               <Field label="اللغات (مفصولة بفاصلة)"><input value={form.languages} onChange={(e) => set("languages", e.target.value)} className={inputCls} /></Field>
             </div>
           </div>
+          <section className="rounded-xl border border-[var(--line)] p-4">
+            <h4 className="mb-3 text-sm font-bold" style={{ color: "var(--teal-900)" }}>طرق التقديم لهذه الوظيفة</h4>
+            <p className="mb-3 text-xs text-gray-500">حدد طريقة أو أكثر وفق ما طلبته الجهة الناشرة. الوظائف القديمة تستمر على واتساب تلقائيًا.</p>
+            <div className="flex flex-wrap gap-4 text-sm">
+              {[
+                ["whatsapp", "واتساب"],
+                ["external", "رابط خارجي / نموذج إلكتروني"],
+                ["internal", "التقديم عبر منصة أرزاق"],
+              ].map(([value, label]) => <label key={value} className="flex items-center gap-2"><input type="checkbox" checked={form.applicationMethods.includes(value)} onChange={() => set("applicationMethods", form.applicationMethods.includes(value) ? form.applicationMethods.filter((item) => item !== value) : [...form.applicationMethods, value])} />{label}</label>)}
+            </div>
+            {form.applicationMethods.includes("external") && <Field label="رابط التقديم الخارجي"><input type="url" dir="ltr" value={form.applicationUrl} onChange={(e) => set("applicationUrl", e.target.value)} placeholder="https://" className={inputCls} /></Field>}
+            {form.applicationMethods.includes("whatsapp") && <Field label="رقم واتساب خاص بالإعلان (اختياري، مع مفتاح الدولة)"><input dir="ltr" value={form.whatsappNumber} onChange={(e) => set("whatsappNumber", e.target.value)} placeholder="9677xxxxxxxx" className={inputCls} /></Field>}
+          </section>
           <div className="flex flex-wrap items-center gap-6 pt-2">
             <label className="flex items-center gap-2 text-sm font-medium text-[var(--teal-900)]"><input type="checkbox" checked={form.featured} onChange={(e) => set("featured", e.target.checked)} className="accent-[var(--teal)]" /> وظيفة مميزة</label>
             <div className="flex items-center gap-2 text-sm font-medium text-[var(--teal-900)]">
