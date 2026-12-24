@@ -20,6 +20,7 @@ import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 import AdminJobsPage from "./pages/admin/AdminJobsPage";
 import AdminScholarshipsPage from "./pages/admin/AdminScholarshipsPage";
+import AdminApplicationsPage from "./pages/admin/AdminApplicationsPage";
 import AdminOrganizationsPage from "./pages/admin/AdminOrganizationsPage";
 import AdminCategoriesPage from "./pages/admin/AdminCategoriesPage";
 import AdminCitiesPage from "./pages/admin/AdminCitiesPage";
@@ -49,6 +50,7 @@ export default function App() {
         <Route index element={<AdminDashboardPage />} />
         <Route path="jobs" element={<AdminJobsPage />} />
         <Route path="scholarships" element={<AdminScholarshipsPage />} />
+        <Route path="applications" element={<AdminApplicationsPage />} />
         <Route path="organizations" element={<AdminOrganizationsPage />} />
         <Route path="categories" element={<AdminCategoriesPage />} />
         <Route path="cities" element={<AdminCitiesPage />} />
