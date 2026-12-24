@@ -4,14 +4,66 @@ service cloud.firestore {
     function signedIn() {
       return request.auth != null;
     }
-    function isMainAdmin() {
+    function adminProfile() {
       return signedIn()
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function isMainAdmin() {
+      return adminProfile()
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'main';
+    }
+    function isAdsAdmin() {
+      return adminProfile()
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'ads';
+    }
+
+    match /jobs/{jobId} {
+      allow read: if resource.data.status == 'published' || isMainAdmin();
+      allow write: if isMainAdmin();
+    }
+    match /scholarships/{scholarshipId} {
+      allow read: if resource.data.status == 'published' || isMainAdmin();
+      allow write: if isMainAdmin();
+    }
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isMainAdmin();
+    }
+    match /cities/{cityId} {
+      allow read: if true;
+      allow write: if isMainAdmin();
+    }
+    match /organizations/{organizationId} {
+      allow read: if true;
+      allow write: if isMainAdmin();
+    }
+    match /advertisements/{adId} {
+      allow read: if true;
+      allow write: if isAdsAdmin();
+    }
+    match /advertisement_placements/{placementId} {
+      allow read: if true;
+      allow write: if isAdsAdmin();
+    }
+    match /advertisement_impressions/{eventId} {
+      allow create: if true;
+      allow read, update, delete: if isMainAdmin() || isAdsAdmin();
+    }
+    match /advertisement_clicks/{eventId} {
+      allow create: if true;
+      allow read, update, delete: if isMainAdmin() || isAdsAdmin();
+    }
+    match /job_views/{eventId} {
+      allow create: if true;
+      allow read, update, delete: if isMainAdmin();
+    }
+    match /whatsapp_clicks/{eventId} {
+      allow create: if true;
+      allow read, update, delete: if isMainAdmin();
     }
 
     match /job_applications/{applicationId} {
-      // Public applicants can submit a new, strictly validated application only.
+      // Public visitors may create a strictly validated application only.
       allow create: if request.resource.data.keys().hasAll([
           'jobId', 'jobTitle', 'organizationName', 'fullName',
           'email', 'phone', 'message', 'status', 'submittedAt'
@@ -43,8 +95,8 @@ service cloud.firestore {
       allow read, update, delete: if isMainAdmin();
     }
 
-    // Keep existing collection permissions aligned with the admin profile model.
     match /admins/{uid} {
+      // Admins can read their own role profile to complete sign-in.
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;
     }
