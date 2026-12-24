@@ -34,5 +34,6 @@ ${applicant.phone}
 
 export function buildWhatsappLink(job, applicant) {
   const text = encodeURIComponent(buildWhatsappMessage(job, applicant));
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
+  const recipient = String(job.whatsappNumber || WHATSAPP_NUMBER).replace(/[^0-9]/g, "");
+  return `https://wa.me/${recipient}?text=${text}`;
 }
