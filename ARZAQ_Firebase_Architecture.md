@@ -6,7 +6,8 @@
 
 ## 1. مبدأ النظام
 - لا يوجد Register / Login / Profile لزوار الموقع أو للشركات.
-- التقديم على الوظائف يتم حصريًا عبر رابط WhatsApp Click-to-Chat (`wa.me`).
+- طرق التقديم على الوظائف تُحدد لكل إعلان: واتساب أو رابط خارجي أو تقديم داخلي، ويمكن الجمع بين الطرق المدعومة.
+- المنح الدراسية لها مجموعة مستقلة وطرق تقديم خارجية أو داخلية محددة لكل منحة.
 - Firebase Authentication يُستخدم فقط لحسابين إداريين: **Main Admin** و **Ads Admin** (عبر custom claims).
 - كل البيانات العامة (وظائف، تصنيفات، مدن، جهات، إعلانات، إحصائيات) تُخزَّن في Firestore.
 
@@ -32,6 +33,9 @@ jobs (collection)
     skills: string[]
     languages: string[]
     benefits: string[]
+    applicationMethods: ["whatsapp" | "external" | "internal"] (optional; legacy defaults to whatsapp)
+    applicationUrl: string (optional)
+    whatsappNumber: string (optional; per-job override)
     publishDate: timestamp
     expiryDate: timestamp
     featured: boolean
@@ -39,6 +43,16 @@ jobs (collection)
     slug: string (unique, indexed)
     createdAt: timestamp
     updatedAt: timestamp
+
+scholarships (collection)
+  {scholarshipId}
+    title, provider, description, eligibility, fields, countries, documents: string
+    deadline: date string
+    applicationUrl: string
+    applicationMethods: ["external" | "internal"]
+    status: "draft" | "published" | "paused"
+    slug: string
+    createdAt, updatedAt: timestamp
 
 categories (collection)
   {categoryId}: { name, slug, order }
@@ -106,6 +120,7 @@ service cloud.firestore {
       allow read: if resource.data.status == 'published' || isMainAdmin();
       allow write: if isMainAdmin();
     }
+    match /scholarships/{id} { allow read: if resource.data.status == 'published' || isMainAdmin(); allow write: if isMainAdmin(); }
     match /categories/{id} { allow read: if true; allow write: if isMainAdmin(); }
     match /cities/{id}     { allow read: if true; allow write: if isMainAdmin(); }
     match /organizations/{id} { allow read: if true; allow write: if isMainAdmin(); }
