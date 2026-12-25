@@ -19,6 +19,8 @@ export function DataProvider({ children }) {
   const { role } = useAdminAuth();
   const isMainAdmin = role === "main";
   const [jobs, setJobs] = useState([]);
+  const [jobsLoading, setJobsLoading] = useState(true);
+  const [jobsError, setJobsError] = useState(null);
   const [categories, setCategories] = useState([]);
   const [cities, setCities] = useState([]);
   const [organizations, setOrganizations] = useState([]);
@@ -26,10 +28,30 @@ export function DataProvider({ children }) {
   const [placements, setPlacements] = useState([]);
   const [scholarships, setScholarships] = useState([]);
   const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     setLoading(true);
+    setJobsLoading(true);
+    setJobsError(null);
+
+    const jobsUnsubscribe = jobsService.subscribeToJobs(
+      (items) => {
+        setJobs(items);
+        setJobsError(null);
+        setJobsLoading(false);
+      },
+      isMainAdmin,
+      (error) => {
+        setJobsError({
+          code: error?.code || "unknown",
+          message: error?.message || String(error),
+        });
+        setJobsLoading(false);
+      },
+    );
+
     const unsubscribers = [
-      jobsService.subscribeToJobs(setJobs, isMainAdmin),
+      jobsUnsubscribe,
       categoriesService.subscribeToCategories(setCategories),
       citiesService.subscribeToCities(setCities),
       organizationsService.subscribeToOrganizations(setOrganizations),
@@ -40,8 +62,9 @@ export function DataProvider({ children }) {
     setLoading(false);
     return () => unsubscribers.forEach((unsubscribe) => unsubscribe && unsubscribe());
   }, [isMainAdmin]);
+
   const value = {
-    loading, jobs, categories, cities, organizations, ads, placements, scholarships,
+    loading, jobsLoading, jobsError, jobs, categories, cities, organizations, ads, placements, scholarships,
     addJob: jobsService.createJob, updateJob: jobsService.updateJob, deleteJob: jobsService.deleteJob,
     addCategory: categoriesService.createCategory, deleteCategory: categoriesService.deleteCategory,
     addCity: citiesService.createCity, deleteCity: citiesService.deleteCity,
