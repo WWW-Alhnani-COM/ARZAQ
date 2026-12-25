@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import Logo from "./Logo";
+import { buildPlatformWhatsappLink, PLATFORM_EMAIL, PLATFORM_EMAIL_LINK } from "../../utils/platformContact";
 
 export default function Footer() {
+  const whatsappLink = buildPlatformWhatsappLink();
   return (
     <footer className="mt-24 border-t-4 border-[#1D5761] bg-white text-[#122E33]">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-5 sm:flex-row md:px-8">
@@ -20,8 +22,13 @@ export default function Footer() {
           <Link className="transition hover:text-[#2C929E]" to="/contact">تواصل معنا</Link>
         </nav>
       </div>
-      <div className="border-t border-[#1D5761]/15 px-4 py-2 text-center text-[11px] text-[#1D5761]/75">
-        فرصتك القادمة تبدأ من هنا — التقديم مباشرة عبر واتساب
+
+      <div className="border-t border-[#1D5761]/15 px-4 py-3 text-center">
+        <p className="mb-2 text-[11px] text-[#1D5761]/75">قنوات التواصل الرسمية لمنصة أرزاق</p>
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold">
+          <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="text-[#1D5761] transition hover:text-[#2C929E]">واتساب المنصة</a>
+          <a href={PLATFORM_EMAIL_LINK} className="text-[#1D5761] transition hover:text-[#2C929E]" dir="ltr">{PLATFORM_EMAIL}</a>
+        </div>
       </div>
     </footer>
   );
