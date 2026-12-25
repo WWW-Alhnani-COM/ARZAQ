@@ -1,5 +1,5 @@
 // كل عمليات القراءة/الكتابة على مجموعة "jobs" في Firestore تمر من هنا فقط.
-import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, where, serverTimestamp } from "firebase/firestore";
 import { isFirebaseConfigured, db } from "./config";
 import { jobsStore } from "../data/localStore";
 import { slugify } from "../utils/slugify";
