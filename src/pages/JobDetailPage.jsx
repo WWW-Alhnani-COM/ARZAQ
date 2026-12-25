@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useData } from "../context/DataContext";
 import ApplyModal from "../components/jobs/ApplyModal";
+import InternalApplyModal from "../components/jobs/InternalApplyModal";
 import { InfoRow, InfoList } from "../components/common/InfoDisplay";
 import { logJobView } from "../firebase/analyticsService";
 
@@ -23,6 +24,7 @@ export default function JobDetailPage() {
   const { jobs = [] } = useData();
   const job = jobs.find((item) => item.slug === slug && item.status === "published");
   const [showApply, setShowApply] = useState(false);
+  const [showInternalApply, setShowInternalApply] = useState(false);
 
   useEffect(() => {
     if (job) logJobView(job.id);
@@ -55,6 +57,7 @@ export default function JobDetailPage() {
   const benefits = Array.isArray(job.benefits) ? job.benefits : [];
   const skills = Array.isArray(job.skills) ? job.skills : [];
   const languages = Array.isArray(job.languages) ? job.languages : [];
+  const applicationMethods = Array.isArray(job.applicationMethods) ? job.applicationMethods : ["whatsapp"];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 pb-28 sm:py-8 md:px-8 md:pb-12">
@@ -88,13 +91,10 @@ export default function JobDetailPage() {
                 {job.publishDate && <p className="mt-2 text-xs text-gray-400">تاريخ النشر: {job.publishDate}</p>}
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowApply(true)}
-              className="btn-primary hidden shrink-0 items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-sm font-bold shadow-sm sm:inline-flex"
-            >
-              <span>تقديم الآن</span><span aria-hidden="true">←</span>
-            </button>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              {applicationMethods.includes("whatsapp") && <button type="button" onClick={() => setShowApply(true)} className="btn-primary hidden items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold shadow-sm sm:inline-flex">التقديم عبر واتساب</button>}
+              {applicationMethods.includes("external") && job.applicationUrl && <a href={job.applicationUrl} target="_blank" rel="noreferrer" className="btn-primary hidden items-center justify-center rounded-xl px-6 py-3.5 text-sm font-bold shadow-sm sm:inline-flex">رابط التقديم الرسمي ↗</a>}
+            </div>
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3 border-t pt-5 sm:grid-cols-3 lg:grid-cols-4" style={{ borderColor: "var(--line)" }}>
@@ -130,16 +130,13 @@ export default function JobDetailPage() {
 
           <div className="card rounded-2xl p-5 sm:p-7">
             <DetailSection title="طريقة التقديم">
-              <p className="text-sm leading-7 text-gray-600">
-                ابدأ التقديم من الزر أدناه. أدخل اسمك ورقم هاتفك، ثم راجع الرسالة الجاهزة التي ستُفتح في واتساب وأرسلها إلى جهة التوظيف.
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowApply(true)}
-                className="btn-primary mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold sm:w-auto sm:px-8"
-              >
-                التقديم على هذه الوظيفة <span aria-hidden="true">←</span>
-              </button>
+              <p className="text-sm leading-7 text-gray-600">اختر إحدى طرق التقديم التي حددتها الجهة الناشرة لهذه الوظيفة:</p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                {applicationMethods.includes("whatsapp") && <button type="button" onClick={() => setShowApply(true)} className="btn-primary inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold">التقديم عبر واتساب</button>}
+                {applicationMethods.includes("external") && job.applicationUrl && <a href={job.applicationUrl} target="_blank" rel="noreferrer" className="btn-primary inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold">التقديم عبر الرابط الخارجي ↗</a>}
+                {applicationMethods.includes("internal") && <button type="button" onClick={() => setShowInternalApply(true)} className="btn-primary inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold">التقديم عبر أرزاق</button>}
+              </div>
+              {!applicationMethods.some((method) => method === "whatsapp" || (method === "external" && job.applicationUrl) || method === "internal") && <p className="mt-3 text-sm text-gray-500">لم تحدد الجهة طريقة تقديم إلكترونية لهذا الإعلان.</p>}
             </DetailSection>
           </div>
         </main>
@@ -154,9 +151,7 @@ export default function JobDetailPage() {
               {job.experienceLevel && <div><dt className="text-xs text-gray-400">مستوى الخبرة</dt><dd className="mt-1 break-words text-sm font-semibold text-gray-700">{job.experienceLevel}</dd></div>}
               {job.salary && <div><dt className="text-xs text-gray-400">الراتب</dt><dd className="mt-1 break-words text-sm font-bold" style={{ color: "var(--orange-600)" }}>{job.salary}</dd></div>}
             </dl>
-            <button type="button" onClick={() => setShowApply(true)} className="btn-primary mt-6 hidden w-full rounded-xl py-3 text-sm font-bold md:block">
-              تقديم الآن عبر واتساب
-            </button>
+            {applicationMethods.includes("whatsapp") && <button type="button" onClick={() => setShowApply(true)} className="btn-primary mt-6 hidden w-full rounded-xl py-3 text-sm font-bold md:block">التقديم عبر واتساب</button>}
           </div>
 
           {skills.length > 0 && (
@@ -185,13 +180,12 @@ export default function JobDetailPage() {
             <p className="truncate text-sm font-bold" style={{ color: "var(--teal-900)" }}>{job.jobTitle}</p>
             <p className="truncate text-xs text-gray-500">{job.organizationName}</p>
           </div>
-          <button type="button" onClick={() => setShowApply(true)} className="btn-primary shrink-0 rounded-xl px-5 py-3 text-sm font-bold">
-            تقديم الآن
-          </button>
+          {applicationMethods.includes("whatsapp") ? <button type="button" onClick={() => setShowApply(true)} className="btn-primary shrink-0 rounded-xl px-5 py-3 text-sm font-bold">تقديم عبر واتساب</button> : applicationMethods.includes("external") && job.applicationUrl ? <a href={job.applicationUrl} target="_blank" rel="noreferrer" className="btn-primary shrink-0 rounded-xl px-5 py-3 text-sm font-bold">التقديم ↗</a> : applicationMethods.includes("internal") ? <button type="button" onClick={() => setShowInternalApply(true)} className="btn-primary shrink-0 rounded-xl px-5 py-3 text-sm font-bold">التقديم عبر أرزاق</button> : null}
         </div>
       </div>
 
-      {showApply && <ApplyModal job={job} onClose={() => setShowApply(false)} />}
+      {showApply && applicationMethods.includes("whatsapp") && <ApplyModal job={job} onClose={() => setShowApply(false)} />}
+      {showInternalApply && applicationMethods.includes("internal") && <InternalApplyModal job={job} onClose={() => setShowInternalApply(false)} />}
     </div>
   );
 }

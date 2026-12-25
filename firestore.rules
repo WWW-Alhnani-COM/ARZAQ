@@ -1,0 +1,129 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function adminProfile() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function isMainAdmin() {
+      return adminProfile()
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'main';
+    }
+    function isAdsAdmin() {
+      return adminProfile()
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'ads';
+    }
+    function validApplicantFields(data) {
+      return data.fullName is string
+        && data.fullName.size() >= 3
+        && data.fullName.size() <= 120
+        && data.email is string
+        && data.email.size() <= 254
+        && data.email.matches('^[^@]+@[^@]+[.][^@]+$')
+        && data.phone is string
+        && data.phone.size() >= 7
+        && data.phone.size() <= 20
+        && data.message is string
+        && data.message.size() <= 2000
+        && data.status == 'new'
+        && data.submittedAt == request.time;
+    }
+
+    match /jobs/{jobId} {
+      allow read: if resource.data.status == 'published' || isMainAdmin();
+      allow write: if isMainAdmin();
+    }
+    match /scholarships/{scholarshipId} {
+      allow read: if resource.data.status == 'published' || isMainAdmin();
+      allow write: if isMainAdmin();
+    }
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isMainAdmin();
+    }
+    match /cities/{cityId} {
+      allow read: if true;
+      allow write: if isMainAdmin();
+    }
+    match /organizations/{organizationId} {
+      allow read: if true;
+      allow write: if isMainAdmin();
+    }
+    match /advertisements/{adId} {
+      allow read: if true;
+      allow write: if isAdsAdmin();
+    }
+    match /advertisement_placements/{placementId} {
+      allow read: if true;
+      allow write: if isAdsAdmin();
+    }
+    match /advertisement_impressions/{eventId} {
+      allow create: if true;
+      allow read, update, delete: if isMainAdmin() || isAdsAdmin();
+    }
+    match /advertisement_clicks/{eventId} {
+      allow create: if true;
+      allow read, update, delete: if isMainAdmin() || isAdsAdmin();
+    }
+    match /job_views/{eventId} {
+      allow create: if true;
+      allow read, update, delete: if isMainAdmin();
+    }
+    match /whatsapp_clicks/{eventId} {
+      allow create: if true;
+      allow read, update, delete: if isMainAdmin();
+    }
+
+    match /job_applications/{applicationId} {
+      allow create: if request.resource.data.keys().hasAll([
+          'jobId', 'jobTitle', 'organizationName', 'fullName',
+          'email', 'phone', 'message', 'status', 'submittedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'jobId', 'jobTitle', 'organizationName', 'fullName',
+          'email', 'phone', 'message', 'status', 'submittedAt'
+        ])
+        && request.resource.data.jobId is string
+        && request.resource.data.jobId.size() > 0
+        && request.resource.data.jobId.size() <= 128
+        && exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId))
+        && get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.status == 'published'
+        && request.resource.data.jobTitle is string
+        && request.resource.data.jobTitle.size() <= 160
+        && request.resource.data.organizationName is string
+        && request.resource.data.organizationName.size() <= 160
+        && validApplicantFields(request.resource.data);
+      allow read, update, delete: if isMainAdmin();
+    }
+
+    match /scholarship_applications/{applicationId} {
+      allow create: if request.resource.data.keys().hasAll([
+          'scholarshipId', 'scholarshipTitle', 'provider', 'fullName',
+          'email', 'phone', 'message', 'status', 'submittedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'scholarshipId', 'scholarshipTitle', 'provider', 'fullName',
+          'email', 'phone', 'message', 'status', 'submittedAt'
+        ])
+        && request.resource.data.scholarshipId is string
+        && request.resource.data.scholarshipId.size() > 0
+        && request.resource.data.scholarshipId.size() <= 128
+        && exists(/databases/$(database)/documents/scholarships/$(request.resource.data.scholarshipId))
+        && get(/databases/$(database)/documents/scholarships/$(request.resource.data.scholarshipId)).data.status == 'published'
+        && request.resource.data.scholarshipTitle is string
+        && request.resource.data.scholarshipTitle.size() <= 160
+        && request.resource.data.provider is string
+        && request.resource.data.provider.size() <= 160
+        && validApplicantFields(request.resource.data);
+      allow read, update, delete: if isMainAdmin();
+    }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}

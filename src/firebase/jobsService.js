@@ -1,5 +1,5 @@
-// كل عمليات القراءة/الكتابة على مجموعة "jobs" في Firestore تمر من هنا فقط.
-import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "firebase/firestore";
+// All job reads and writes pass through this service.
+import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, where, serverTimestamp } from "firebase/firestore";
 import { isFirebaseConfigured, db } from "./config";
 import { jobsStore } from "../data/localStore";
 import { slugify } from "../utils/slugify";
@@ -7,12 +7,15 @@ import { uid, todayISO } from "../utils/ids";
 
 const COLLECTION = "jobs";
 
-export function subscribeToJobs(callback) {
+export function subscribeToJobs(callback, includeUnpublished = false) {
   if (isFirebaseConfigured) {
-    const q = query(collection(db, COLLECTION), orderBy("createdAt", "desc"));
-    return onSnapshot(q, (snap) => callback(snap.docs.map((d) => ({ id: d.id, ...d.data() }))));
+    const source = collection(db, COLLECTION);
+    const q = includeUnpublished
+      ? query(source, orderBy("createdAt", "desc"))
+      : query(source, where("status", "==", "published"), orderBy("createdAt", "desc"));
+    return onSnapshot(q, (snapshot) => callback(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))));
   }
-  return jobsStore.subscribe(callback);
+  return jobsStore.subscribe((items) => callback(includeUnpublished ? items : items.filter((item) => item.status === "published")));
 }
 
 export async function createJob(data) {
@@ -31,9 +34,7 @@ export async function createJob(data) {
 }
 
 export async function updateJob(id, data) {
-  if (isFirebaseConfigured) {
-    return updateDoc(doc(db, COLLECTION, id), { ...data, updatedAt: serverTimestamp() });
-  }
+  if (isFirebaseConfigured) return updateDoc(doc(db, COLLECTION, id), { ...data, updatedAt: serverTimestamp() });
   jobsStore.update(id, { ...data, updatedAt: todayISO() });
 }
 

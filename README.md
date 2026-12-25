@@ -1,7 +1,7 @@
 # أرزاق | ARZAQ — منصة الوظائف (React.js + Firebase)
 
 مشروع React.js حقيقي (Vite) لمنصة أرزاق — بدون أي حسابات مستخدمين، التقديم على
-الوظائف عبر واتساب فقط، وFirebase هو الـ Backend الوحيد.
+الوظائف عبر طرق تقديم يحددها المشرف لكل إعلان، وFirebase هو الـ Backend الوحيد.
 
 ## البنية
 
@@ -15,6 +15,8 @@ src/
     organizationsService.js
     adsService.js
     placementsService.js
+    scholarshipsService.js
+    applicationsService.js
     analyticsService.js
     authService.js
   data/
@@ -27,14 +29,14 @@ src/
     ProtectedRoute.jsx  # يحمي /admin و /ads-admin بحسب الدور
   components/
     layout/            # Header, Footer, Logo, PublicLayout
-    jobs/               # JobCard, ApplyModal (تدفّق واتساب), JobFilters
+    jobs/               # JobCard, ApplyModal (واتساب), InternalApplyModal (التقديم الداخلي)
     common/             # SectionHeading, StatCard, ConfirmDeleteButton, InfoDisplay
     admin/               # نماذج ومكونات لوحة المشرف الرئيسي
     ads-admin/            # نماذج ومكونات لوحة مشرف الإعلانات
   pages/
-    HomePage, JobsPage, JobDetailPage, CategoriesPage, CitiesPage,
+    HomePage, JobsPage, JobDetailPage, ScholarshipsPage, ScholarshipDetailPage, CategoriesPage, CitiesPage,
     RemotePage, AboutPage, ContactPage, NotFoundPage
-    admin/    AdminLoginPage, AdminLayout, AdminDashboardPage, AdminJobsPage, ...
+    admin/    AdminLoginPage, AdminLayout, AdminDashboardPage, AdminJobsPage, AdminScholarshipsPage, AdminApplicationsPage, ...
     ads-admin/ AdsAdminLoginPage, AdsAdminLayout, AdsAdminDashboardPage, ...
   App.jsx     # كل مسارات React Router في مكان واحد
   main.jsx    # نقطة الدخول
@@ -44,10 +46,10 @@ src/
 ## المسارات (React Router)
 
 عامة (بدون أي حساب مستخدم):
-`/` · `/jobs` · `/jobs/:slug` · `/categories` · `/cities` · `/remote-jobs` · `/about` · `/contact`
+`/` · `/jobs` · `/jobs/:slug` · `/scholarships` · `/scholarships/:slug` · `/categories` · `/cities` · `/remote-jobs` · `/about` · `/contact`
 
 إدارية (Firebase Authentication فقط):
-`/admin/login` · `/admin` · `/admin/jobs` · `/admin/organizations` · `/admin/categories` · `/admin/cities`
+`/admin/login` · `/admin` · `/admin/jobs` · `/admin/scholarships` · `/admin/applications` · `/admin/organizations` · `/admin/categories` · `/admin/cities`
 `/ads-admin/login` · `/ads-admin` · `/ads-admin/ads` · `/ads-admin/placements`
 
 ## التشغيل محليًا
@@ -83,8 +85,17 @@ npm run dev
 
 ## Firestore Schema و Security Rules
 
-راجع `ARZAQ_Firebase_Architecture.md` في هذا المجلد — يحتوي كل المجموعات
-(collections)، قواعد الأمان الكاملة لـ Firestore وStorage، وأدوار Auth.
+قواعد Firestore الفعلية في `firestore.rules`، وإعداد النشر في `firebase.json`.
+لمراجعة المخطط المعماري راجع `ARZAQ_Firebase_Architecture.md`.
+
+لنشر القواعد على مشروع Firebase بعد مراجعتها:
+
+```bash
+npx firebase-tools login
+npx firebase-tools deploy --only firestore --project arzaq-platform
+```
+
+لا تُفعّل نموذج التقديم الداخلي في الإنتاج قبل نشر القواعد، وتفعيل Firebase App Check مع App Attest / reCAPTCHA المناسبين، واختبار صلاحيات الزوار والمشرفين. بيانات الطلبات شخصية ويجب قصر الوصول إليها على المشرف العام.
 
 ## حسابات الدخول التجريبية (Demo Mode فقط)
 
@@ -100,8 +111,7 @@ npm run dev
 
 - لا يوجد Register / Login لأي زائر أو باحث عن عمل — بحث فقط تسجيل الدخول
   الإداري لدورين اثنين فقط (Main Admin, Ads Admin).
-- التقديم على أي وظيفة هو فقط عبر نافذة (اسم + هاتف) تفتح رابط واتساب جاهز؛
-  لا تُخزَّن هذه البيانات في أي مكان كحساب أو سجل مستخدم.
+- طرق تقديم الوظائف والمنح قابلة للضبط لكل إعلان من لوحة الإدارة. نماذج التقديم الداخلي للوظائف والمنح تحفظ الاسم والبريد والهاتف والرسالة في `job_applications` و`scholarship_applications`، وتعرض الطلبات في `/admin/applications` للمشرف العام فقط وفق `firestore.rules`.
 - التصميم والهوية البصرية (الألوان `#2C929E` / `#FD9604` / `#FFFFFF`، الخطوط
   العربية، تخطيط RTL) محفوظة بالكامل من النسخة السابقة.
 - Tailwind مُحمّل عبر CDN داخل `index.html` للتبسيط؛ للإنتاج الجاد يُستحسن

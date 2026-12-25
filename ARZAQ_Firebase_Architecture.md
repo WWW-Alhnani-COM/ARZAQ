@@ -6,7 +6,8 @@
 
 ## 1. مبدأ النظام
 - لا يوجد Register / Login / Profile لزوار الموقع أو للشركات.
-- التقديم على الوظائف يتم حصريًا عبر رابط WhatsApp Click-to-Chat (`wa.me`).
+- طرق التقديم على الوظائف تُحدد لكل إعلان: واتساب أو رابط خارجي أو تقديم داخلي، ويمكن الجمع بين الطرق المدعومة.
+- المنح الدراسية لها مجموعة مستقلة وطرق تقديم خارجية أو داخلية محددة لكل منحة.
 - Firebase Authentication يُستخدم فقط لحسابين إداريين: **Main Admin** و **Ads Admin** (عبر custom claims).
 - كل البيانات العامة (وظائف، تصنيفات، مدن، جهات، إعلانات، إحصائيات) تُخزَّن في Firestore.
 
@@ -32,6 +33,9 @@ jobs (collection)
     skills: string[]
     languages: string[]
     benefits: string[]
+    applicationMethods: ["whatsapp" | "external" | "internal"] (optional; legacy defaults to whatsapp)
+    applicationUrl: string (optional)
+    whatsappNumber: string (optional; per-job override)
     publishDate: timestamp
     expiryDate: timestamp
     featured: boolean
@@ -39,6 +43,32 @@ jobs (collection)
     slug: string (unique, indexed)
     createdAt: timestamp
     updatedAt: timestamp
+
+scholarships (collection)
+  {scholarshipId}
+    title, provider, description, eligibility, fields, countries, documents: string
+    deadline: date string
+    applicationUrl: string
+    applicationMethods: ["external" | "internal"]
+    status: "draft" | "published" | "paused"
+    slug: string
+    createdAt, updatedAt: timestamp
+
+job_applications (collection)
+  {applicationId}
+    jobId, jobTitle, organizationName: string
+    fullName, email, phone, message: string
+    status: "new" | "reviewing" | "accepted" | "rejected"
+    submittedAt, reviewedAt: timestamp
+    -- Personal data: visible only to Main Admin; public create is validated.
+
+scholarship_applications (collection)
+  {applicationId}
+    scholarshipId, scholarshipTitle, provider: string
+    fullName, email, phone, message: string
+    status: "new" | "reviewing" | "accepted" | "rejected"
+    submittedAt, reviewedAt: timestamp
+    -- Personal data: visible only to Main Admin; public create is validated.
 
 categories (collection)
   {categoryId}: { name, slug, order }
@@ -79,52 +109,27 @@ admins (collection, metadata only — optional)
 
 | الدور | الوصول | آلية التمييز |
 |---|---|---|
-| Main Admin | `/admin` — كل الصلاحيات على `jobs`, `categories`, `cities`, `organizations` | custom claim `role: "main"` |
-| Ads Admin | `/ads-admin` — صلاحيات على `advertisements`, `advertisement_placements` فقط | custom claim `role: "ads"` |
+| Main Admin | `/admin` — إدارة المحتوى والوظائف والمنح وطلبات التقديم | مستند `admins/{uid}` بحقل `role: "main"` |
+| Ads Admin | `/ads-admin` — إدارة الإعلانات ومواضعها فقط | مستند `admins/{uid}` بحقل `role: "ads"` |
 | الزوار | قراءة عامة فقط، بلا تسجيل دخول | بدون Auth |
 
-يتم تعيين الـ custom claims عبر Firebase Function تُستدعى يدويًا من Main Admin فقط (لا يوجد تسجيل ذاتي للمشرفين).
+يقرأ التطبيق دور المشرف من مستند `admins/{uid}` بعد تسجيل الدخول عبر Firebase Authentication. يجب إنشاء مستندات المشرفين يدوياً ومنح الدور المناسب من بيئة إدارية موثوقة.
 
 ---
 
-## 4. Firestore Security Rules (مسودة)
+## 4. Firestore Security Rules
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
+القواعد التنفيذية لهذا الفرع موجودة في `firestore.rules`. تستخدم هذه القواعد مستند `admins/{uid}` لتحديد الدور بما يتوافق مع `src/firebase/authService.js`.
 
-    function isMainAdmin() {
-      return request.auth != null && request.auth.token.role == 'main';
-    }
-    function isAdsAdmin() {
-      return request.auth != null && request.auth.token.role == 'ads';
-    }
+- الزائر يستطيع إنشاء طلب توظيف أو طلب منحة جديد فقط، مع تحقق صارم من الحقول والأطوال والحالة ووقت الخادم.
+- قراءة طلبات التوظيف أو تعديلها أو حذفها محصورة بالمشرف العام.
+- بيانات الوظائف والمنح المنشورة قابلة للقراءة العامة؛ إدارتها للمشرف العام.
+- إدارة الإعلانات لمشرف الإعلانات؛ أما الإحصائيات فكتابتها عامة وقراءتها إدارية.
+- مستند المشرف قابل للقراءة من صاحبه فقط، ولا يمكن إنشاء أو تعديل مستندات المشرفين من العميل.
 
-    // محتوى عام — قراءة مفتوحة للجميع، كتابة للـ Main Admin فقط
-    match /jobs/{jobId} {
-      allow read: if resource.data.status == 'published' || isMainAdmin();
-      allow write: if isMainAdmin();
-    }
-    match /categories/{id} { allow read: if true; allow write: if isMainAdmin(); }
-    match /cities/{id}     { allow read: if true; allow write: if isMainAdmin(); }
-    match /organizations/{id} { allow read: if true; allow write: if isMainAdmin(); }
+نشر القواعد: `npx firebase-tools deploy --only firestore:rules --project arzaq-platform` بعد تسجيل الدخول ومراجعة الصلاحيات. لا تعتبر حماية الطلبات نافذة قبل نشر هذه القواعد على مشروع Firebase الفعلي. فعّل Firebase App Check للحد من إساءة استخدام واجهة الكتابة العامة.
 
-    // إعلانات — قراءة عامة، كتابة لمشرف الإعلانات فقط
-    match /advertisements/{id}            { allow read: if true; allow write: if isAdsAdmin(); }
-    match /advertisement_placements/{id}  { allow read: if true; allow write: if isAdsAdmin(); }
-
-    // إحصائيات — كتابة فقط (create)، بدون قراءة أو تعديل من الزوار
-    match /advertisement_impressions/{id} { allow create: if true; allow read, update, delete: if isMainAdmin() || isAdsAdmin(); }
-    match /advertisement_clicks/{id}      { allow create: if true; allow read, update, delete: if isMainAdmin() || isAdsAdmin(); }
-    match /job_views/{id}                 { allow create: if true; allow read, update, delete: if isMainAdmin(); }
-    match /whatsapp_clicks/{id}           { allow create: if true; allow read, update, delete: if isMainAdmin(); }
-
-    // بيانات المشرفين فقط (metadata) — لا وصول للزوار إطلاقًا
-    match /admins/{uid} { allow read, write: if isMainAdmin(); }
-  }
-}
-```
+---
 
 ## 5. Storage Security Rules (مسودة)
 
