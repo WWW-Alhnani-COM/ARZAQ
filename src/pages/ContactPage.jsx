@@ -16,7 +16,7 @@ export default function ContactPage() {
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg" style={{ background: "var(--teal-100)", color: "var(--teal-900)" }} aria-hidden="true">W</span>
           <span className="min-w-0">
             <strong className="block" style={{ color: "var(--teal-900)" }}>واتساب المنصة</strong>
-            <span className="mt-1 block break-words text-sm text-gray-500" dir="ltr">+{PLATFORM_WHATSAPP_NUMBER.replace(/^967/, "967 ")}</span>
+            <span className="mt-1 block break-words text-sm text-gray-500" dir="ltr">{PLATFORM_WHATSAPP_DISPLAY}</span>
             <span className="mt-3 inline-block text-sm font-bold" style={{ color: "var(--orange-600)" }}>ابدأ محادثة مباشرة ←</span>
           </span>
         </a>
