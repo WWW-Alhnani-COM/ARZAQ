@@ -17,7 +17,10 @@
 // الرقم الجديد: 967785146275
 // ============================================================
 
-export const WHATSAPP_NUMBER = "967785146275";
+import { PLATFORM_WHATSAPP_NUMBER } from "./platformContact";
+
+// الإبقاء على الاسم WHATSAPP_NUMBER لتوافق مكونات التقديم الحالية.
+export const WHATSAPP_NUMBER = PLATFORM_WHATSAPP_NUMBER;
 
 // إنشاء نص رسالة التقديم الموحد الذي سيظهر للمستخدم في واتساب.
 // يتم تضمين بيانات الوظيفة والمتقدم لتسهيل وصول طلب التقديم إلى الجهة المعنية.
