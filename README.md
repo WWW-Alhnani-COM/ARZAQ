@@ -111,7 +111,7 @@ npx firebase-tools deploy --only firestore:rules --project arzaq-platform
 
 - لا يوجد Register / Login لأي زائر أو باحث عن عمل — بحث فقط تسجيل الدخول
   الإداري لدورين اثنين فقط (Main Admin, Ads Admin).
-- طرق تقديم الوظائف والمنح قابلة للضبط لكل إعلان من لوحة الإدارة. نموذج التقديم الداخلي يحفظ الاسم والبريد والهاتف والرسالة في `job_applications`، وتعرض الطلبات في `/admin/applications` للمشرف العام فقط وفق `firestore.rules`.
+- طرق تقديم الوظائف والمنح قابلة للضبط لكل إعلان من لوحة الإدارة. نماذج التقديم الداخلي للوظائف والمنح تحفظ الاسم والبريد والهاتف والرسالة في `job_applications` و`scholarship_applications`، وتعرض الطلبات في `/admin/applications` للمشرف العام فقط وفق `firestore.rules`.
 - التصميم والهوية البصرية (الألوان `#2C929E` / `#FD9604` / `#FFFFFF`، الخطوط
   العربية، تخطيط RTL) محفوظة بالكامل من النسخة السابقة.
 - Tailwind مُحمّل عبر CDN داخل `index.html` للتبسيط؛ للإنتاج الجاد يُستحسن
