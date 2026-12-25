@@ -6,6 +6,7 @@
 // لتبقى أرقام وروابط التواصل متطابقة في جميع أجزاء الواجهة العامة.
 
 export const PLATFORM_WHATSAPP_NUMBER = "967785146275";
+export const PLATFORM_WHATSAPP_DISPLAY = "+967 785 146 275";
 export const PLATFORM_EMAIL = "arzaq.jobs@gmail.com";
 
 // رابط محادثة مباشر مع فريق أرزاق، مع رسالة افتتاحية واضحة.
