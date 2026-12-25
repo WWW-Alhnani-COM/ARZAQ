@@ -25,12 +25,10 @@ function readFiltersFromUrl(searchParams) {
 }
 
 export default function JobsPage() {
-  const { jobs = [], categories = [], cities = [], loading } = useData();
+  const { jobs = [], categories = [], cities = [], jobsLoading, jobsError } = useData();
   const [searchParams] = useSearchParams();
   const [filters, setFilters] = useState(() => readFiltersFromUrl(searchParams));
 
-  // حافظ على توافق الفلاتر مع روابط البحث عند التنقل داخل التطبيق،
-  // من دون كتابة تغييرات الفلاتر اليومية إلى الرابط.
   useEffect(() => {
     setFilters(readFiltersFromUrl(searchParams));
   }, [searchParams]);
@@ -68,7 +66,7 @@ export default function JobsPage() {
           كل الوظائف
         </h1>
         <p className="text-sm text-gray-500" aria-live="polite">
-          {results.length} وظيفة متاحة حاليًا
+          {jobsLoading ? "جارٍ تحميل الوظائف..." : jobsError ? "تعذر تحميل الوظائف" : `${results.length} وظيفة متاحة حاليًا`}
         </p>
       </div>
 
@@ -83,7 +81,26 @@ export default function JobsPage() {
         />
 
         <section className="lg:col-span-3" aria-label="نتائج الوظائف">
-          {results.length === 0 ? (
+          {jobsLoading ? (
+            <div className="card rounded-2xl p-8 md:p-14 text-center" role="status">
+              <p className="font-bold" style={{ color: "var(--teal-900)" }}>
+                جارٍ تحميل الوظائف من قاعدة البيانات...
+              </p>
+            </div>
+          ) : jobsError ? (
+            <div className="card rounded-2xl p-6 md:p-10 border border-red-200" role="alert">
+              <p className="font-bold text-red-700 mb-2">تعذر تحميل الوظائف من قاعدة البيانات.</p>
+              <p className="text-sm text-gray-600 mb-2">
+                رمز الخطأ: <code>{jobsError.code}</code>
+              </p>
+              <p className="text-sm text-gray-600 break-words" dir="ltr">
+                {jobsError.message}
+              </p>
+              <p className="text-sm text-gray-500 mt-3">
+                أرسل رمز الخطأ والتفاصيل للدعم الفني لتحديد الإعداد المطلوب إصلاحه.
+              </p>
+            </div>
+          ) : results.length === 0 ? (
             <div className="card rounded-2xl p-8 md:p-14 text-center">
               <p className="font-bold mb-2" style={{ color: "var(--teal-900)" }}>
                 لا توجد وظائف مطابقة

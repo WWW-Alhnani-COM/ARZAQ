@@ -7,13 +7,23 @@ import { uid, todayISO } from "../utils/ids";
 
 const COLLECTION = "jobs";
 
-export function subscribeToJobs(callback, includeUnpublished = false) {
+export function subscribeToJobs(callback, includeUnpublished = false, onError = () => {}) {
   if (isFirebaseConfigured) {
     const source = collection(db, COLLECTION);
     const q = includeUnpublished
       ? query(source, orderBy("createdAt", "desc"))
       : query(source, where("status", "==", "published"), orderBy("createdAt", "desc"));
-    return onSnapshot(q, (snapshot) => callback(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))));
+
+    return onSnapshot(
+      q,
+      (snapshot) => {
+        callback(snapshot.docs.map((item) => ({ id: item.id, ...item.data() })));
+      },
+      (error) => {
+        console.error("[ARZAQ] Failed to subscribe to Firestore jobs:", error);
+        onError(error);
+      },
+    );
   }
   return jobsStore.subscribe((items) => callback(includeUnpublished ? items : items.filter((item) => item.status === "published")));
 }
