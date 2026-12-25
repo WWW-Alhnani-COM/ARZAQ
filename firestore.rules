@@ -16,6 +16,21 @@ service cloud.firestore {
       return adminProfile()
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'ads';
     }
+    function validApplicantFields(data) {
+      return data.fullName is string
+        && data.fullName.size() >= 3
+        && data.fullName.size() <= 120
+        && data.email is string
+        && data.email.size() <= 254
+        && data.email.matches('^[^@]+@[^@]+[.][^@]+$')
+        && data.phone is string
+        && data.phone.size() >= 7
+        && data.phone.size() <= 20
+        && data.message is string
+        && data.message.size() <= 2000
+        && data.status == 'new'
+        && data.submittedAt == request.time;
+    }
 
     match /jobs/{jobId} {
       allow read: if resource.data.status == 'published' || isMainAdmin();
@@ -63,7 +78,6 @@ service cloud.firestore {
     }
 
     match /job_applications/{applicationId} {
-      // Public visitors may create a strictly validated application only.
       allow create: if request.resource.data.keys().hasAll([
           'jobId', 'jobTitle', 'organizationName', 'fullName',
           'email', 'phone', 'message', 'status', 'submittedAt'
@@ -75,23 +89,13 @@ service cloud.firestore {
         && request.resource.data.jobId is string
         && request.resource.data.jobId.size() > 0
         && request.resource.data.jobId.size() <= 128
+        && exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId))
+        && get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.status == 'published'
         && request.resource.data.jobTitle is string
         && request.resource.data.jobTitle.size() <= 160
         && request.resource.data.organizationName is string
         && request.resource.data.organizationName.size() <= 160
-        && request.resource.data.fullName is string
-        && request.resource.data.fullName.size() >= 3
-        && request.resource.data.fullName.size() <= 120
-        && request.resource.data.email is string
-        && request.resource.data.email.size() <= 254
-        && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
-        && request.resource.data.phone is string
-        && request.resource.data.phone.size() >= 7
-        && request.resource.data.phone.size() <= 20
-        && request.resource.data.message is string
-        && request.resource.data.message.size() <= 2000
-        && request.resource.data.status == 'new'
-        && request.resource.data.submittedAt == request.time;
+        && validApplicantFields(request.resource.data);
       allow read, update, delete: if isMainAdmin();
     }
 
@@ -107,35 +111,17 @@ service cloud.firestore {
         && request.resource.data.scholarshipId is string
         && request.resource.data.scholarshipId.size() > 0
         && request.resource.data.scholarshipId.size() <= 128
+        && exists(/databases/$(database)/documents/scholarships/$(request.resource.data.scholarshipId))
+        && get(/databases/$(database)/documents/scholarships/$(request.resource.data.scholarshipId)).data.status == 'published'
         && request.resource.data.scholarshipTitle is string
         && request.resource.data.scholarshipTitle.size() <= 160
         && request.resource.data.provider is string
         && request.resource.data.provider.size() <= 160
-        && request.resource.data.fullName is string
-        && request.resource.data.fullName.size() >= 3
-        && request.resource.data.fullName.size() <= 120
-        && request.resource.data.email is string
-        && request.resource.data.email.size() <= 254
-        && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+
-      // Admins can read their own role profile to complete sign-in.
-      allow read: if signedIn() && request.auth.uid == uid;
-      allow write: if false;
-    }
-  }
-}
-)
-        && request.resource.data.phone is string
-        && request.resource.data.phone.size() >= 7
-        && request.resource.data.phone.size() <= 20
-        && request.resource.data.message is string
-        && request.resource.data.message.size() <= 2000
-        && request.resource.data.status == 'new'
-        && request.resource.data.submittedAt == request.time;
+        && validApplicantFields(request.resource.data);
       allow read, update, delete: if isMainAdmin();
     }
 
     match /admins/{uid} {
-      // Admins can read their own role profile to complete sign-in.
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;
     }
