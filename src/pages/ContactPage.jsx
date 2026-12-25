@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { buildPlatformWhatsappLink, PLATFORM_EMAIL, PLATFORM_EMAIL_LINK, PLATFORM_WHATSAPP_NUMBER } from "../utils/platformContact";
+import { buildPlatformWhatsappLink, PLATFORM_EMAIL, PLATFORM_EMAIL_LINK, PLATFORM_WHATSAPP_DISPLAY } from "../utils/platformContact";
 
 export default function ContactPage() {
   const whatsappLink = buildPlatformWhatsappLink();
