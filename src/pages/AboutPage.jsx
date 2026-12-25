@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
+import { buildPlatformWhatsappLink, PLATFORM_EMAIL, PLATFORM_EMAIL_LINK } from "../utils/platformContact";
 
 export default function AboutPage() {
+  const whatsappLink = buildPlatformWhatsappLink("السلام عليكم، أود معرفة المزيد عن منصة أرزاق وخدماتها.");
   return (
     <div className="page-container mx-auto max-w-4xl px-4 py-10 sm:py-12 md:px-8 md:py-16">
       <section className="brand-grad relative overflow-hidden rounded-3xl p-6 text-white sm:p-9 md:p-12">
@@ -18,9 +20,19 @@ export default function AboutPage() {
           <p className="mt-2 text-sm leading-7 text-gray-600">يمكنك البحث حسب المسمى والمدينة والتصنيف ونمط العمل من الهاتف أو الكمبيوتر.</p>
         </article>
       </div>
+
+      <section className="card mt-6 rounded-2xl p-5 sm:p-6">
+        <h2 className="font-display text-lg font-bold" style={{ color: "var(--teal-900)" }}>تواصل مع فريق أرزاق</h2>
+        <p className="mt-2 text-sm leading-7 text-gray-600">للاستفسارات أو الدعم أو التعاون معنا، يمكنك بدء محادثة مباشرة عبر واتساب أو مراسلتنا على البريد الرسمي.</p>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="btn-primary inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold">تحدث معنا عبر واتساب</a>
+          <a href={PLATFORM_EMAIL_LINK} className="btn-outline inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold">{PLATFORM_EMAIL}</a>
+        </div>
+      </section>
+
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <Link to="/jobs" className="btn-primary inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold">استعرض الوظائف</Link>
-        <Link to="/contact" className="btn-outline inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold">تواصل معنا</Link>
+        <Link to="/contact" className="btn-outline inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold">صفحة التواصل</Link>
       </div>
     </div>
   );
