@@ -92,7 +92,7 @@ npm run dev
 
 ```bash
 npx firebase-tools login
-npx firebase-tools deploy --only firestore:rules --project arzaq-platform
+npx firebase-tools deploy --only firestore --project arzaq-platform
 ```
 
 لا تُفعّل نموذج التقديم الداخلي في الإنتاج قبل نشر القواعد، وتفعيل Firebase App Check مع App Attest / reCAPTCHA المناسبين، واختبار صلاحيات الزوار والمشرفين. بيانات الطلبات شخصية ويجب قصر الوصول إليها على المشرف العام.
