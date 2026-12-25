@@ -95,6 +95,45 @@ service cloud.firestore {
       allow read, update, delete: if isMainAdmin();
     }
 
+    match /scholarship_applications/{applicationId} {
+      allow create: if request.resource.data.keys().hasAll([
+          'scholarshipId', 'scholarshipTitle', 'provider', 'fullName',
+          'email', 'phone', 'message', 'status', 'submittedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'scholarshipId', 'scholarshipTitle', 'provider', 'fullName',
+          'email', 'phone', 'message', 'status', 'submittedAt'
+        ])
+        && request.resource.data.scholarshipId is string
+        && request.resource.data.scholarshipId.size() > 0
+        && request.resource.data.scholarshipId.size() <= 128
+        && request.resource.data.scholarshipTitle is string
+        && request.resource.data.scholarshipTitle.size() <= 160
+        && request.resource.data.provider is string
+        && request.resource.data.provider.size() <= 160
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 3
+        && request.resource.data.fullName.size() <= 120
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+
+      // Admins can read their own role profile to complete sign-in.
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
+)
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 7
+        && request.resource.data.phone.size() <= 20
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.status == 'new'
+        && request.resource.data.submittedAt == request.time;
+      allow read, update, delete: if isMainAdmin();
+    }
+
     match /admins/{uid} {
       // Admins can read their own role profile to complete sign-in.
       allow read: if signedIn() && request.auth.uid == uid;
