@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useData } from "../context/DataContext";
+import ScholarshipApplyModal from "../components/scholarships/ScholarshipApplyModal";
 
 export default function ScholarshipDetailPage() {
   const { slug } = useParams();
   const { scholarships = [] } = useData();
+  const [showInternalApply, setShowInternalApply] = useState(false);
   const item = scholarships.find((entry) => (entry.slug || entry.id) === slug && entry.status === "published");
   if (!item) return <div className="mx-auto max-w-3xl px-4 py-20 text-center"><h1 className="text-xl font-bold">المنحة غير متاحة</h1><Link className="btn-primary mt-5 inline-flex rounded-xl px-5 py-3" to="/scholarships">العودة إلى المنح</Link></div>;
   const methods = Array.isArray(item.applicationMethods) ? item.applicationMethods : (item.applicationUrl ? ["external"] : []);
@@ -21,8 +24,15 @@ export default function ScholarshipDetailPage() {
         {item.documents && <section><h2 className="mb-2 font-bold text-gray-800">المستندات المطلوبة</h2><p className="whitespace-pre-line">{item.documents}</p></section>}
         {item.deadline && <p><strong>آخر موعد للتقديم:</strong> {item.deadline}</p>}
       </div>
-      {methods.includes("external") && item.applicationUrl && <a href={item.applicationUrl} target="_blank" rel="noreferrer" className="btn-primary mt-8 inline-flex rounded-xl px-6 py-3 text-sm font-bold">التقديم عبر الموقع الرسمي ↗</a>}
-      {methods.includes("internal") && <div className="mt-5 rounded-xl bg-gray-50 p-4 text-sm text-gray-600">التقديم الداخلي عبر أرزاق: يرجى التواصل مع إدارة المنصة لمعرفة آلية استقبال الطلبات لهذه المنحة.</div>}
+      <section className="mt-8 border-t pt-6" style={{ borderColor: "var(--line)" }}>
+        <h2 className="mb-3 font-bold text-gray-800">طريقة التقديم</h2>
+        <div className="flex flex-wrap gap-3">
+          {methods.includes("external") && item.applicationUrl && <a href={item.applicationUrl} target="_blank" rel="noreferrer" className="btn-primary inline-flex rounded-xl px-6 py-3 text-sm font-bold">التقديم عبر الموقع الرسمي ↗</a>}
+          {methods.includes("internal") && <button type="button" onClick={() => setShowInternalApply(true)} className="btn-primary inline-flex rounded-xl px-6 py-3 text-sm font-bold">التقديم عبر أرزاق</button>}
+        </div>
+        {!methods.some((method) => (method === "external" && item.applicationUrl) || method === "internal") && <p className="text-sm text-gray-500">لم يتم تحديد طريقة تقديم إلكترونية لهذه المنحة.</p>}
+      </section>
     </article>
+    {showInternalApply && methods.includes("internal") && <ScholarshipApplyModal scholarship={item} onClose={() => setShowInternalApply(false)} />}
   </div>;
 }
