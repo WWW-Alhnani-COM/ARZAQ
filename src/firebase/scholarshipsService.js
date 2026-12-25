@@ -7,13 +7,18 @@ let demoItems = [];
 let listeners = [];
 function notify() { listeners.forEach((callback) => callback([...demoItems])); }
 
-export function subscribeToScholarships(callback) {
+export function subscribeToScholarships(callback, includeUnpublished = false) {
   if (isFirebaseConfigured) {
-    return onSnapshot(collection(db, COLLECTION), (snapshot) => callback(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))));
+    const source = collection(db, COLLECTION);
+    const q = includeUnpublished
+      ? query(source, orderBy("createdAt", "desc"))
+      : query(source, where("status", "==", "published"), orderBy("createdAt", "desc"));
+    return onSnapshot(q, (snapshot) => callback(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))));
   }
-  listeners.push(callback);
-  callback([...demoItems]);
-  return () => { listeners = listeners.filter((item) => item !== callback); };
+  const listener = (items) => callback(includeUnpublished ? items : items.filter((item) => item.status === "published"));
+  listeners.push(listener);
+  listener(demoItems);
+  return () => { listeners = listeners.filter((item) => item !== listener); };
 }
 export async function createScholarship(data) {
   if (isFirebaseConfigured) {
