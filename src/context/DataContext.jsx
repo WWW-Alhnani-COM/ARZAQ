@@ -1,5 +1,6 @@
-// مصدر البيانات الموحّد لكل التطبيق.
+// Unified application data source. Public visitors receive published content only.
 import { createContext, useContext, useEffect, useState } from "react";
+import { useAdminAuth } from "./AdminAuthContext";
 import * as jobsService from "../firebase/jobsService";
 import * as categoriesService from "../firebase/categoriesService";
 import * as citiesService from "../firebase/citiesService";
@@ -15,6 +16,8 @@ export function useData() {
   return ctx;
 }
 export function DataProvider({ children }) {
+  const { role } = useAdminAuth();
+  const isMainAdmin = role === "main";
   const [jobs, setJobs] = useState([]);
   const [categories, setCategories] = useState([]);
   const [cities, setCities] = useState([]);
@@ -24,18 +27,19 @@ export function DataProvider({ children }) {
   const [scholarships, setScholarships] = useState([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
+    setLoading(true);
     const unsubscribers = [
-      jobsService.subscribeToJobs(setJobs),
+      jobsService.subscribeToJobs(setJobs, isMainAdmin),
       categoriesService.subscribeToCategories(setCategories),
       citiesService.subscribeToCities(setCities),
       organizationsService.subscribeToOrganizations(setOrganizations),
       adsService.subscribeToAds(setAds),
       placementsService.subscribeToPlacements(setPlacements),
-      scholarshipsService.subscribeToScholarships(setScholarships),
+      scholarshipsService.subscribeToScholarships(setScholarships, isMainAdmin),
     ];
     setLoading(false);
     return () => unsubscribers.forEach((unsubscribe) => unsubscribe && unsubscribe());
-  }, []);
+  }, [isMainAdmin]);
   const value = {
     loading, jobs, categories, cities, organizations, ads, placements, scholarships,
     addJob: jobsService.createJob, updateJob: jobsService.updateJob, deleteJob: jobsService.deleteJob,
