@@ -31,7 +31,7 @@ import AdsAdminAdsPage from "./pages/ads-admin/AdsAdminAdsPage";
 import AdsAdminPlacementsPage from "./pages/ads-admin/AdsAdminPlacementsPage";
 
 export default function App() {
-  return <DataProvider><AdminAuthProvider><BrowserRouter><AppErrorBoundary>
+  return <AdminAuthProvider><DataProvider><BrowserRouter><AppErrorBoundary>
     <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
@@ -63,5 +63,5 @@ export default function App() {
       </Route>
       <Route path="*" element={<PublicLayout />}><Route path="*" element={<NotFoundPage />} /></Route>
     </Routes>
-  </AppErrorBoundary></BrowserRouter></AdminAuthProvider></DataProvider>;
+  </AppErrorBoundary></BrowserRouter></DataProvider></AdminAuthProvider>;
 }
