@@ -82,10 +82,14 @@ export default function JobsPage() {
 
         <section className="lg:col-span-3" aria-label="نتائج الوظائف">
           {jobsLoading ? (
-            <div className="card rounded-2xl p-8 md:p-14 text-center" role="status">
-              <p className="font-bold" style={{ color: "var(--teal-900)" }}>
-                جارٍ تحميل الوظائف من قاعدة البيانات...
-              </p>
+            <div className="card rounded-2xl p-8 md:p-14 text-center" role="status" aria-live="polite">
+              <div className="flex flex-col items-center justify-center gap-4">
+                <span className="state-spinner" aria-hidden="true" />
+                <p className="font-bold" style={{ color: "var(--teal-900)" }}>
+                  جارٍ تحميل الوظائف...
+                </p>
+                <span className="text-xs text-gray-400">يرجى الانتظار قليلًا</span>
+              </div>
             </div>
           ) : jobsError ? (
             <div className="card rounded-2xl p-6 md:p-10 border border-red-200" role="alert">
