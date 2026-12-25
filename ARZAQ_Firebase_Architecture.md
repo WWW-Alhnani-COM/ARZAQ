@@ -62,6 +62,14 @@ job_applications (collection)
     submittedAt, reviewedAt: timestamp
     -- Personal data: visible only to Main Admin; public create is validated.
 
+scholarship_applications (collection)
+  {applicationId}
+    scholarshipId, scholarshipTitle, provider: string
+    fullName, email, phone, message: string
+    status: "new" | "reviewing" | "accepted" | "rejected"
+    submittedAt, reviewedAt: timestamp
+    -- Personal data: visible only to Main Admin; public create is validated.
+
 categories (collection)
   {categoryId}: { name, slug, order }
 
@@ -113,7 +121,7 @@ admins (collection, metadata only — optional)
 
 القواعد التنفيذية لهذا الفرع موجودة في `firestore.rules`. تستخدم هذه القواعد مستند `admins/{uid}` لتحديد الدور بما يتوافق مع `src/firebase/authService.js`.
 
-- الزائر يستطيع إنشاء طلب توظيف جديد فقط، مع تحقق صارم من الحقول والأطوال والحالة ووقت الخادم.
+- الزائر يستطيع إنشاء طلب توظيف أو طلب منحة جديد فقط، مع تحقق صارم من الحقول والأطوال والحالة ووقت الخادم.
 - قراءة طلبات التوظيف أو تعديلها أو حذفها محصورة بالمشرف العام.
 - بيانات الوظائف والمنح المنشورة قابلة للقراءة العامة؛ إدارتها للمشرف العام.
 - إدارة الإعلانات لمشرف الإعلانات؛ أما الإحصائيات فكتابتها عامة وقراءتها إدارية.
